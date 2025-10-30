@@ -1,0 +1,14 @@
+---
+title: "Simulation"
+author: "Xinyin Miao"
+date: "2025-10-30"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+
+set.seed(1)
+```
+
+

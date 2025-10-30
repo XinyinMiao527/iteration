@@ -1,0 +1,245 @@
+---
+title: "writing functions"
+author: "Xinyin Miao"
+date: "2025-10-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(rvest)
+library(readxl)
+set.seed(1)
+```
+
+## Start small
+
+z scores
+
+```{r}
+x_vec = rnorm(20, mean = 10, sd = 3.5)
+
+(x_vec - mean(x_vec)) / sd(x_vec)
+```
+
+write a function to compute z scores.
+
+```{r}
+z_scores = function(x) {
+  
+  z = (x - mean(x)) / sd(x)
+  z
+  
+}
+
+z_scores(x_vec)
+```
+
+try the function
+```{r}
+num_vec = rnorm(123, mean = 14, sd = 0.4)
+z_scores(num_vec)
+```
+
+let's break our function
+
+```{r, error = TRUE}
+z_scores(3)
+z_scores("my name is")  # need to be a number
+```
+
+
+```{r}
+z_scores = function(x) {
+  
+  if (!is.numeric(x)) {
+    stop("Input x should be numeric")
+  } 
+  if (length(x) < 5) {
+    stop("Z scores cannot be computed for length 5 vectors")
+  }
+  
+  z = mean(x) / sd(x)
+  
+  z
+}
+```
+
+```{r, error = TRUE}
+z_scores(3)
+z_scores("my name is")  # need to be a number
+```
+
+## Let's compute some stuff
+
+let's compute and return the mean and sd of a numeric vector
+
+```{r}
+mean_and_sd = function(x) {
+  
+  if (!is.numeric(x)) {
+    stop("The input x should be numeric")
+  } 
+  if (length(x) < 5) {
+    stop("only compute when the input has 5 or more numbers")
+  }
+  
+  mean_x = mean(x, na.rm = TRUE)
+  sd_x = sd(x, na.rm = TRUE)
+
+ tibble(
+   mean = mean_x, 
+   sd = sd_x)
+}
+
+mean_and_sd(x_vec)
+```
+
+## Make up data
+
+Let's *simulate* some data
+
+```{r}
+sim_df = 
+  tibble(
+  x = rnorm(30, mean = 2, sd = 3)
+)
+
+sim_df |> 
+  summarize(
+    mu_hat = mean(x),
+    sigma_hat = sd(x)
+  )
+```
+
+write a function to do simulations.
+
+```{r}
+sim_mean_sd = function(n_subj = 30, mu = 2, sigma = 3) {
+  
+    sim_data = 
+    tibble(
+    x = rnorm(n = n_subj, mean = mu, sd = sigma),
+  )
+  
+    sim_data |> 
+    summarize(
+      mu_hat = mean(x),
+      sigma_hat = sd(x)
+    )
+}
+
+```
+
+Let's run this function.
+
+```{r}
+sim_mean_sd(n_subj = 30)
+sim_mean_sd(mu = 48, 50)
+```
+
+Import the LoTR data
+
+```{r}
+fellowship_ring = 
+  read_excel("data/LotR_Words.xlsx", range = "B3:D6") |> 
+  mutate(movie = "Fellowship of the Ring")
+
+two_towers = 
+  read_excel("data/LotR_Words.xlsx", range = "F3:H6") |>
+  mutate(movie = "Two Towers")
+
+return_king = 
+  read_excel("data/LotR_Words.xlsx", range = "J3:L6") |>
+  mutate(movie = "Return of the King")
+
+lotr_tidy = bind_rows(fellowship_ring, two_towers, return_king) 
+
+```
+
+```{r}
+lotr_tidy = bind_rows(fellowship_ring, two_towers, return_king)  |>
+  janitor::clean_names() |>
+  pivot_longer(
+    female:male,
+    names_to = "sex",
+    values_to = "words") |> 
+  mutate(race = str_to_lower(race)) |> 
+  select(movie, everything()) 
+```
+
+turn this into a function
+
+```{r}
+lotr_import = function(cell_range, movie_title){
+  df = 
+    read_excel("data/LotR_Words.xlsx", range = cell_range) |> 
+    mutate(movie = movie_title)
+  df
+  
+}
+
+fellowship = lotr_import(cell_range = "B3:D6", movie_title = "Fellowship")
+two_towers = lotr_import(cell_range = "F3:H6", movie_title = "Two Towers")
+return = lotr_import(cell_range = "J3:L6", movie_title = "Return")
+
+bind_rows(fellowship, two_towers, return)
+```
+
+look at one more example.
+
+```{r}
+nsduh_url = "http://samhda.s3-us-gov-west-1.amazonaws.com/s3fs-public/field-uploads/2k15StateFiles/NSDUHsaeShortTermCHG2015.htm"
+
+nsduh_html = read_html(nsduh_url)
+
+data_marj = 
+  nsduh_html |> 
+  html_table() |> 
+  nth(3) |>
+  slice(-1) |> 
+  select(-contains("P Value")) |>
+  pivot_longer(
+    -State,
+    names_to = "age_year", 
+    values_to = "percent") |>
+  separate(age_year, into = c("age", "year"), sep = "\\(") |>
+  mutate(
+    year = str_replace(year, "\\)", ""),
+    percent = str_replace(percent, "[a-c]$", ""),
+    percent = as.numeric(percent)) |>
+  filter(!(State %in% c("Total U.S.", "Northeast", "Midwest", "South", "West")))
+```
+
+
+write an import function
+
+```{r}
+nsduh_import = function(html, table_num){
+  data = 
+  html |> 
+  html_table() |> 
+  nth(table_num) |>
+  slice(-1) |> 
+  select(-contains("P Value")) |>
+  pivot_longer(
+    -State,
+    names_to = "age_year", 
+    values_to = "percent") |>
+  separate(age_year, into = c("age", "year"), sep = "\\(") |>
+  mutate(
+    year = str_replace(year, "\\)", ""),
+    percent = str_replace(percent, "[a-c]$", ""),
+    percent = as.numeric(percent)) |>
+  filter(!(State %in% c("Total U.S.", "Northeast", "Midwest", "South", "West")))
+}
+
+nsduh_import(nsduh_html, table_num = 1)
+nsduh_import(nsduh_html, table_num = 2)
+```
+
+
+
+
+
+
