@@ -114,21 +114,10 @@ sim_df |>
 
 write a function to do simulations.
 
-```{r}
-sim_mean_sd = function(n_subj = 30, mu = 2, sigma = 3) {
-  
-    sim_data = 
-    tibble(
-    x = rnorm(n = n_subj, mean = mu, sd = sigma),
-  )
-  
-    sim_data |> 
-    summarize(
-      mu_hat = mean(x),
-      sigma_hat = sd(x)
-    )
-}
+(We wrote this in a code chunk last time; now it's being sourced.)
 
+```{r}
+source("source/sim_mean_sd.R")
 ```
 
 Let's run this function.

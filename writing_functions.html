@@ -472,19 +472,9 @@ sim_df |&gt;
 ##    &lt;dbl&gt;     &lt;dbl&gt;
 ## 1   1.93      3.40</code></pre>
 <p>write a function to do simulations.</p>
-<pre class="r"><code>sim_mean_sd = function(n_subj = 30, mu = 2, sigma = 3) {
-  
-    sim_data = 
-    tibble(
-    x = rnorm(n = n_subj, mean = mu, sd = sigma),
-  )
-  
-    sim_data |&gt; 
-    summarize(
-      mu_hat = mean(x),
-      sigma_hat = sd(x)
-    )
-}</code></pre>
+<p>(We wrote this in a code chunk last time; now it’s being
+sourced.)</p>
+<pre class="r"><code>source(&quot;source/sim_mean_sd.R&quot;)</code></pre>
 <p>Let’s run this function.</p>
 <pre class="r"><code>sim_mean_sd(n_subj = 30)</code></pre>
 <pre><code>## # A tibble: 1 × 2

@@ -1,14 +1,13 @@
-
-#' Title
+#' sim_mean_sd
 #'
-#' @param n_subj 
-#' @param mu 
-#' @param sigma 
+#' @param n_subj number of subjects
+#' @param mu true sample mean
+#' @param sigma true sample sd
 #'
-#' @returns
-#' @export
+#' @returns tibble with sample mean and sample sd
+#' 
 #'
-#' @examples
+#' 
 sim_mean_sd = function(n_subj = 30, mu = 2, sigma = 3) {
   
   sim_data = 
